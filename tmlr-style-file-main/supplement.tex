@@ -1,0 +1,643 @@
+\section*{S1. Robustness to the Response-Classification Protocol}\label{s1.-robustness-to-the-response-classification-protocol}
+
+The primary five-way taxonomy defines an intervention as responsive when it produces at least two additional correct outcomes relative to control within a four-generation classification split ($G_j \geq 2$). Because this operational threshold was selected during analysis development rather than preregistered, we test whether the paper's main reproducibility conclusions depend on the specific cutoff.
+
+We repeat the fixed-support classification analysis using responsiveness thresholds $G_j \geq 1$, $G_j \geq 2$, and $G_j \geq 3$, while preserving the same category definitions and reciprocal split structure. We additionally analyze intervention response without categorical thresholding using a continuous split-to-split response representation.
+
+Across the three categorical thresholds, the precise prevalence of the five operational response categories changes, as expected. However, the main reproducibility ordering is qualitatively preserved: Qwen classifications remain more reproducible than Llama classifications, and persistent non-response remains more reproducible than pooled fine-grained repair-route identity. The continuous analysis yields the same qualitative cross-model ordering without requiring a discrete responsiveness boundary. Together, these analyses indicate that the principal reproducibility findings are not specific to the primary $G_j \geq 2$ threshold.
+
+\subsection*{S1.1 Robustness across responsiveness thresholds}\label{s1.1-robustness-across-responsiveness-thresholds}
+
+For each threshold $t \in \{1, 2, 3\}$, intervention $j \in \{S, C, R\}$ is responsive on a split when $G_j = N_j - N_0 \geq t$, where $N_j$ and $N_0$ are the numbers of correct responses under intervention j and control within the same four-generation split. The five mutually exclusive categories are then reconstructed using the same decision rule as in the primary analysis.
+
+Table S1 reports category prevalence, exact Split-A/Split-B agreement, and Cohen's $\kappa$ for each model and threshold. Although the category composition changes as the criterion becomes more or less stringent, the cross-model reproducibility ordering remains unchanged across the tested thresholds.
+
+\textbf{Table S1.} Overall classification reproducibility across responsiveness thresholds.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
+  >{\centering\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
+  >{\centering\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
+  >{\centering\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
+  >{\centering\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
+  >{\centering\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
+  >{\centering\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
+  >{\centering\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{Model}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Threshold}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Info-responsive}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Choice-conditioned}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Discordant-info}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Reasoning-responsive}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Persistent}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Exact agreement}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Cohen's $\kappa$}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Qwen} & \textbf{G$\geq$1} & 17 & 18 & 11 & 2 & 89 & 87.6\% & 0.775 \\
+\textbf{Qwen} & \textbf{G$\geq$2} & 15 & 13 & 8 & 3 & 98 & 94.9\% & 0.891 \\
+\textbf{Qwen} & \textbf{G$\geq$3} & 10 & 14 & 9 & 1 & 103 & 93.4\% & 0.845 \\
+\textbf{Llama} & \textbf{G$\geq$1} & 22 & 21 & 18 & 13 & 79 & 49.7\% & 0.272 \\
+\textbf{Llama} & \textbf{G$\geq$2} & 10 & 9 & 16 & 7 & 111 & 69.3\% & 0.334 \\
+\textbf{Llama} & \textbf{G$\geq$3} & 5 & 8 & 15 & 4 & 121 & 77.1\% & 0.288 \\
+\end{longtable}
+}
+
+\emph{Category counts correspond to Split-A assignments; reciprocal Split-B counts may differ slightly. The G $\geq$ 2 rows correspond to the primary analysis reported in the main text.}
+
+\emph{Prevalence is the number of baseline failures assigned to each category by the Split-A classification (Qwen n = 137, Llama n = 153); counts sum to the model's failure cohort. Exact agreement and $\kappa$ are computed on questions with a valid classification in both splits.}
+
+\includegraphics[width=6.4in,height=2.50262in]{./media_supp/media/image1.png}
+
+\textbf{Figure S1.} Fixed-support classification reproducibility across alternative responsiveness thresholds. Exact Split-A/Split-B agreement (A) and Cohen's $\kappa$ (B) for five-way operational classifications constructed using $G_j \geq 1$, $G_j \geq 2$, and $G_j \geq 3$. Category prevalence changes with the responsiveness criterion, but Qwen remains more reproducible than Llama across all tested thresholds.
+
+\subsection*{S1.2 Persistent non-response versus fine-grained repair routes}\label{s1.2-persistent-non-response-versus-fine-grained-repair-routes}
+
+The overall agreement statistic can conceal differences among response categories. We therefore compare the reproducibility of persistent non-response with that of the more specific responsive routes across each threshold. Fine-grained repair routes are defined as the four non-persistent operational categories \{information-responsive, choice-conditioned-responsive, discordant-information-responsive, reasoning-responsive\}, and ``same fine-route label'' means exact retention of the original category, not merely remaining responsive.
+
+For each threshold we report the probability that a question assigned persistent on Split A remains persistent on Split B, together with the probability that a question assigned to a fine-grained responsive category retains the same fine-grained label. The same qualitative asymmetry is observed across the tested thresholds: persistent non-response is more reproducible than fine-grained repair-route identity.
+
+\textbf{Table S2.} Category-level reproducibility across thresholds.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{Model}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Threshold}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Persistent n}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Persistent $\rightarrow$ Persistent}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Fine-route n}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Same fine-route label}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Difference}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Qwen} & \textbf{G$\geq$1} & 89 & 83/89 = 93.3\% & 48 & 37/48 = 77.1\% & +16.2 pp \\
+\textbf{Qwen} & \textbf{G$\geq$2} & 98 & 95/98 = 96.9\% & 39 & 35/39 = 89.7\% & +7.2 pp \\
+\textbf{Qwen} & \textbf{G$\geq$3} & 103 & 98/103 = 95.1\% & 34 & 30/34 = 88.2\% & +6.9 pp \\
+\textbf{Llama} & \textbf{G$\geq$1} & 79 & 49/79 = 62.0\% & 74 & 27/74 = 36.5\% & +25.5 pp \\
+\textbf{Llama} & \textbf{G$\geq$2} & 111 & 89/111 = 80.2\% & 42 & 17/42 = 40.5\% & +39.7 pp \\
+\textbf{Llama} & \textbf{G$\geq$3} & 121 & 111/121 = 91.7\% & 32 & 7/32 = 21.9\% & +69.9 pp \\
+\end{longtable}
+}
+
+\emph{Fine-route reproducibility pools the four non-persistent categories and requires exact retention of the original fine-grained label. The G $\geq$ 2 rows correspond to the primary analysis. The persistent-vs-fine gap is positive at every threshold for both models, and is substantially larger for Llama.}
+
+\subsection*{S1.3 Continuous intervention-response reproducibility}\label{s1.3-continuous-intervention-response-reproducibility}
+
+Categorical agreement may depend on where a responsiveness threshold is placed. We therefore complement the threshold analysis with a continuous representation of intervention response. For question q, intervention $j \in \{S, C, R\}$, and split $h \in \{A, B\}$, define the split-specific intervention effect $\Delta_{qj}^{(h)} = \hat{p}_{qj}^{(h)} - \hat{p}_{q0}^{(h)}$, where $\hat{p}_{qj}^{(h)}$ is the proportion of correct solver outcomes under intervention j and $\hat{p}_{q0}^{(h)}$ is the matched no-support accuracy within the same split. We summarize the split-to-split response discrepancy for each question as $D_q = \tfrac{1}{3}\sum_j \left| \Delta_{qj}^{(A)} - \Delta_{qj}^{(B)} \right|$. Lower $D_q$ indicates greater reproducibility of the continuous intervention-response profile; the analysis assigns no discrete response category.
+
+The continuous analysis preserves the qualitative cross-model result observed under the categorical taxonomy: Qwen shows more stable split-to-split intervention-response profiles than Llama (Table S3, Figure S2). The cross-model reproducibility difference is therefore not solely a consequence of placing a hard boundary at $G_j \geq 2$.
+
+\textbf{Table S3.} Continuous response-profile reproducibility.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{Model}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{n}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Mean $D_q$}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Median $D_q$}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Mean 95\% CI}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Split-profile correlation}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Qwen} & \textbf{137} & 0.059 & 0.000 & {[}0.038, 0.082{]} & 0.887 \\
+\textbf{Llama} & \textbf{153} & 0.218 & 0.167 & {[}0.189, 0.249{]} & 0.394 \\
+\end{longtable}
+}
+
+\emph{95\% CI is a question-level bootstrap (5,000 resamples) for the mean $D_q$. Split-profile correlation is the Pearson correlation between Split-A and Split-B intervention effects $\Delta_{qj}$ pooled over interventions $j \in \{S, C, R\}$ and questions. Lower mean $D_q$ and higher correlation both indicate more reproducible continuous response profiles.}
+
+\includegraphics[width=6.4in,height=4.2239in]{./media_supp/media/image2.png}
+
+\textbf{Figure S2.} Continuous intervention-response reproducibility under fixed realized support. For each question, continuous split-to-split discrepancy is computed as the mean absolute difference between Split-A and Split-B intervention effects across S, C, and R. Lower values indicate more reproducible intervention-response profiles. The cross-model ordering observed with categorical classifications is preserved without imposing a discrete responsiveness threshold.
+
+\emph{S1.4 (sampling-budget sensitivity) is not included: the eight solver outcomes per condition do not support a clean sub-budget analysis without additional assumptions about how the responsiveness criterion scales with the number of observations, and it is not required for the threshold/continuous robustness argument.}
+
+\section*{S2. Full Category Transition Results}\label{s2.-full-category-transition-results}
+
+This section reports the complete five-way transition structure behind the fixed-support and regenerated-support reproducibility analyses, so that the pattern of disagreement can be inspected directly rather than only through overall agreement.
+
+\textbf{Table S4.} Qwen fixed-support transition matrix.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{Qwen A\textbackslash B}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{I}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{C}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{D}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{R}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{P}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{I} & 12 (80\%) & 1 (7\%) & 0 (0\%) & 0 (0\%) & 2 (13\%) \\
+\textbf{C} & 1 (8\%) & 12 (92\%) & 0 (0\%) & 0 (0\%) & 0 (0\%) \\
+\textbf{D} & 0 (0\%) & 0 (0\%) & 8 (100\%) & 0 (0\%) & 0 (0\%) \\
+\textbf{R} & 0 (0\%) & 0 (0\%) & 0 (0\%) & 3 (100\%) & 0 (0\%) \\
+\textbf{P} & 0 (0\%) & 1 (1\%) & 1 (1\%) & 1 (1\%) & 95 (97\%) \\
+\end{longtable}
+}
+
+\emph{Rows: Split-A category; columns: Split-B category (I = information-responsive, C = choice-conditioned, D = discordant-information, R = reasoning-responsive, P = persistent). Cell entries are counts with row-normalized percentages. Diagonal (exact agreement) = 130/137 = 94.9\%.}
+
+\textbf{Table S5.} Llama fixed-support transition matrix.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{Llama A\textbackslash B}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{I}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{C}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{D}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{R}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{P}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{I} & 8 (80\%) & 1 (10\%) & 0 (0\%) & 0 (0\%) & 1 (10\%) \\
+\textbf{C} & 1 (11\%) & 3 (33\%) & 1 (11\%) & 0 (0\%) & 4 (44\%) \\
+\textbf{D} & 0 (0\%) & 1 (6\%) & 4 (25\%) & 0 (0\%) & 11 (69\%) \\
+\textbf{R} & 0 (0\%) & 1 (14\%) & 0 (0\%) & 2 (29\%) & 4 (57\%) \\
+\textbf{P} & 0 (0\%) & 4 (4\%) & 13 (12\%) & 5 (5\%) & 89 (80\%) \\
+\end{longtable}
+}
+
+\emph{Rows: Split-A category; columns: Split-B category (I = information-responsive, C = choice-conditioned, D = discordant-information, R = reasoning-responsive, P = persistent). Cell entries are counts with row-normalized percentages. Diagonal (exact agreement) = 106/153 = 69.3\%.}
+
+\textbf{Table S6.} Qwen regenerated-C transition matrix.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{Qwen A\textbackslash B}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{I}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{C}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{D}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{R}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{P}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{I} & 8 (89\%) & 1 (11\%) & 0 (0\%) & 0 (0\%) & 0 (0\%) \\
+\textbf{C} & 2 (11\%) & 10 (53\%) & 0 (0\%) & 0 (0\%) & 7 (37\%) \\
+\textbf{D} & 4 (36\%) & 2 (18\%) & 3 (27\%) & 1 (9\%) & 1 (9\%) \\
+\textbf{R} & 0 (0\%) & 0 (0\%) & 0 (0\%) & 1 (50\%) & 1 (50\%) \\
+\textbf{P} & 0 (0\%) & 9 (9\%) & 3 (3\%) & 0 (0\%) & 84 (88\%) \\
+\end{longtable}
+}
+
+\emph{Rows: Split-A category; columns: Split-B category (I = information-responsive, C = choice-conditioned, D = discordant-information, R = reasoning-responsive, P = persistent). Cell entries are counts with row-normalized percentages. Diagonal (exact agreement) = 106/137 = 77.4\%.}
+
+\textbf{Table S7.} Llama regenerated-C transition matrix.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{Llama A\textbackslash B}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{I}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{C}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{D}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{R}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{P}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{I} & 5 (42\%) & 2 (17\%) & 3 (25\%) & 0 (0\%) & 2 (17\%) \\
+\textbf{C} & 0 (0\%) & 1 (33\%) & 0 (0\%) & 0 (0\%) & 2 (67\%) \\
+\textbf{D} & 2 (15\%) & 1 (8\%) & 2 (15\%) & 1 (8\%) & 7 (54\%) \\
+\textbf{R} & 1 (12\%) & 0 (0\%) & 0 (0\%) & 3 (38\%) & 4 (50\%) \\
+\textbf{P} & 2 (2\%) & 4 (3\%) & 11 (9\%) & 8 (7\%) & 92 (79\%) \\
+\end{longtable}
+}
+
+\emph{Rows: Split-A category; columns: Split-B category (I = information-responsive, C = choice-conditioned, D = discordant-information, R = reasoning-responsive, P = persistent). Cell entries are counts with row-normalized percentages. Diagonal (exact agreement) = 103/153 = 67.3\%.}
+
+\section*{S3. Additional Statistical Analyses}\label{s3.-additional-statistical-analyses}
+
+\textbf{Table S8.} Fixed-support agreement uncertainty.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{Model}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Agreement}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Wilson 95\% CI}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Cohen's $\kappa$}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Bootstrap 95\% CI}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Qwen} & \textbf{94.9\%} & 89.8--97.5\% & .891 & .807--.960 \\
+\textbf{Llama} & \textbf{69.3\%} & 61.6--76.0\% & .334 & .186--.472 \\
+\end{longtable}
+}
+
+\emph{Wilson score interval for exact agreement; $\kappa$ interval from question-level bootstrap (5,000 resamples). Recomputation from the surviving split-level data reproduces these values to within bootstrap resampling error.}
+
+\textbf{Table S9.} Per-category fixed-support reproducibility (F1 and Jaccard).
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{Model}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Category}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{F1}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Jaccard}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Qwen} & Info-responsive & 0.857 & 0.750 \\
+\textbf{Qwen} & Choice-conditioned & 0.889 & 0.800 \\
+\textbf{Qwen} & Discordant-info & 0.941 & 0.889 \\
+\textbf{Qwen} & Reasoning-responsive & 0.857 & 0.750 \\
+\textbf{Qwen} & Persistent & 0.974 & 0.950 \\
+\textbf{Llama} & Info-responsive & 0.842 & 0.727 \\
+\textbf{Llama} & Choice-conditioned & 0.316 & 0.188 \\
+\textbf{Llama} & Discordant-info & 0.235 & 0.133 \\
+\textbf{Llama} & Reasoning-responsive & 0.286 & 0.167 \\
+\textbf{Llama} & Persistent & 0.809 & 0.679 \\
+\end{longtable}
+}
+
+\emph{Agreement between Split-A and Split-B five-way labels at the primary G $\geq$ 2 threshold, treating Split-A as reference. Persistent has the highest per-category agreement in both models; Llama's fine-grained categories (choice-conditioned, discordant, reasoning) are markedly less reproducible.}
+
+\textbf{Table S10.} Oracle-by-response-group interaction (out-of-classification validation).
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{Model}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Direction}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Interaction OR}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{p}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Mean oracle gain: informational}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Mean oracle gain: persistent}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Qwen} & \textbf{A$\rightarrow$B} & 2.11 & .27 & 51.4 pp & 11.5 pp \\
+\textbf{Qwen} & \textbf{B$\rightarrow$A} & 4.87 & .045 & (as above) & (as above) \\
+\textbf{Llama} & \textbf{A$\rightarrow$B} & 2.51 & .031 & 29.3 pp & 3.6 pp \\
+\textbf{Llama} & \textbf{B$\rightarrow$A} & 2.25 & .033 & (as above) & (as above) \\
+\end{longtable}
+}
+
+\emph{Question-clustered logistic GEE on generation-level correctness, terms for oracle condition, response group (informational = information-responsive + choice-conditioned + discordant vs persistent), and their interaction; ORs and p-values as reported in the main text. Mean oracle gains are held-out per-group averages (reported once per model in the main text). {[}Author to fill: interaction-OR 95\% CIs and per-direction group n from the canonical GEE output; the recomputation on regenerated solve data is not substituted here, to avoid conflicting with the primary-analysis estimates.{]}}
+
+\section*{S4. Baseline-Persistence Analyses}\label{s4.-baseline-persistence-analyses}
+
+\textbf{Table S11.} Fresh-baseline persistence and classification agreement.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{Model}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Fresh successes (of 5)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{n}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Stable}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Unstable}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Agreement}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Qwen} & \textbf{0} & 122 & 117 & 5 & 95.9\% \\
+\textbf{Qwen} & \textbf{1} & 2 & 2 & 0 & 100\% \\
+\textbf{Qwen} & \textbf{2} & 4 & 4 & 0 & 100\% \\
+\textbf{Qwen} & \textbf{3} & 7 & 5 & 2 & 71.4\% \\
+\textbf{Qwen} & \textbf{4} & 0 & -- & -- & -- \\
+\textbf{Qwen} & \textbf{5} & 2 & 2 & 0 & 100\% \\
+\textbf{Llama} & \textbf{0--5} & {[}author to fill from fresh-baseline data{]} & & & \\
+\end{longtable}
+}
+
+\emph{Bins group each failure by the number of correct responses among five fresh no-support generations. The absence of a monotone dose-response in Qwen (e.g., the small unstable count at 3/5) is why no clean baseline dose-response is claimed. Llama rows are populated from the authors' fresh-baseline data.}
+
+\textbf{Table S12.} Baseline-persistence logistic regressions.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{Model}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{$\beta$}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{SE}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{OR}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{95\% CI}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{p}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Qwen} & \textbf{2.013} & 1.338 & 7.49 & 0.54--103.1 & .13 \\
+\textbf{Llama} & \textbf{2.230} & 0.799 & 9.30 & 1.94--44.5 & .005 \\
+\end{longtable}
+}
+
+\emph{Question-level logistic regression of classification agreement on fresh-baseline correctness frequency ($B_q^{\text{new}} / 5$). Associational, not causal.}
+
+\textbf{Table S13.} Same-question 0/8 comparison (paired McNemar).
+
+Restricting to the n = 62 questions incorrect on all eight observed baseline generations in both models: Qwen stable 61/62; Llama stable 52/62. Paired contingency:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Llama stable}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Llama unstable}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Qwen stable} & 51 & 10 \\
+\textbf{Qwen unstable} & 1 & 0 \\
+\end{longtable}
+}
+
+\emph{Exact McNemar test p = .012. This paired comparison holds the question set fixed across models, so the cross-model reproducibility gap is not explained by differing baseline difficulty.}
+
+\section*{S5. Experimental and Implementation Details}\label{s5.-experimental-and-implementation-details}
+
+\subsection*{S5.1 Model serving}\label{s5.1-model-serving}
+
+Both the solver and the support-generating tutor are the same model within a run (there is no separate tutor model); the brief generator and the answerer are one model called with different prompts. Models were served through the Ollama HTTP chat API (a transformers pipeline is an alternate backend). Model tags: Qwen2.5-7B-Instruct (Ollama tag qwen2.5:7b-instruct) and Llama-3.1-8B (Ollama tag llama3.1:8b). Quantization is the Ollama default for these tags (4-bit; served sizes 4.7 GB and 4.9 GB). For the Ollama path, chat-templating and tokenization are handled server-side; for the transformers path, the model's own tokenizer chat template is applied.
+
+\subsection*{S5.2 Decoding}\label{s5.2-decoding}
+
+Solver generations (all conditions): temperature 0.7, top-p 0.9, max 512 new tokens (no top-k). Support/brief generation used temperature 0.5 and max 350 new tokens (top-p 0.9). Seeds are set explicitly and honored by the server. The base seed is 7; solver seeds are scheduled deterministically per condition, brief instance, and solver draw so that the eight measurements of each stochastic-scaffold condition (4 brief instances $\times$ 2 solver draws) and the eight solver draws of each fixed-template condition (control, reasoning) are distinct and reproducible.
+
+\subsection*{S5.3 Answer extraction}\label{s5.3-answer-extraction}
+
+The solver is required to answer in a fixed format (below). The chosen option letter is parsed from the generation using an ordered set of patterns keyed on a bare option letter and on markers such as ``Answer:'', restricted to the valid option letters for the question; matches immediately followed by ``/'' (the format template) are skipped. If no pattern matches, the first standalone valid letter in the text is used. Generations that still yield no valid letter are scored incorrect and retained (not retried, not dropped).
+
+\subsection*{S5.4 Support generation}\label{s5.4-support-generation}
+
+Each brief generation and each solve is an independent, stateless call built from a fresh two-message {[}system, user{]} list; the tutor's output reaches the solver only as inline text (``Relevant background information: \ldots''), never as prior conversation turns. Non-oracle briefs are constrained not to mention option letters, state the answer, or quote options; oracle briefs are shown the gold answer ``for reference only,'' instructed not to reveal it, and additionally pass a leakage filter (regenerated up to three times) that rejects briefs naming the option letter, asserting an answer, or echoing the correct option's wording.
+
+\section*{S6. Prompt Templates}\label{s6.-prompt-templates}
+
+Verbatim templates. ``\{question\}'' denotes the full question (stem plus A./B./\ldots{} option lines); ``\{stem\}'' denotes the stem with option lines removed; ``\{brief\}'' denotes a generated support brief; ``\{A/B/\ldots\}'' denotes the ``/''-joined option letters for the question.
+
+\subsection*{S6.1 Solver system prompt (all conditions) and control solver prompt}\label{s6.1-solver-system-prompt-all-conditions-and-control-solver-prompt}
+
+\begin{quote}
+System:\\
+You are answering a multiple-choice question as carefully as you can. Choose the single best option.\\
+\strut \\
+User (control --- no support):\\
+\{question\}\\
+\strut \\
+Use exactly this format:\\
+Answer: \textless\{A/B/...\}\textgreater{}\\
+Confidence: \textless number from 0 to 1\textgreater{}\\
+Explanation: \textless brief justification\textgreater{}
+\end{quote}
+
+\subsection*{S6.2 Stem-only informational tutor prompt (S)}\label{s6.2-stem-only-informational-tutor-prompt-s}
+
+\begin{quote}
+System:\\
+You are a subject-matter expert writing a neutral background briefing that will help a student reason about a hard exam question. You are NOT told which option is correct and must not guess; simply supply the general domain knowledge relevant to the topic.\\
+\strut \\
+User:\\
+Question:\\
+\{stem\}\\
+\strut \\
+Write 3-6 short factual statements giving the domain knowledge a student needs to work out the answer themselves. RULES:\\
+- Do NOT mention any option letter (A, B, C, ...).\\
+- Do NOT say or imply which option is correct.\\
+- Do NOT restate or quote any answer option verbatim.\\
+- Give only general facts, definitions, formulas, or principles.\\
+Output as a bulleted list.
+\end{quote}
+
+\subsection*{S6.3 Choice-aware informational tutor prompt (C)}\label{s6.3-choice-aware-informational-tutor-prompt-c}
+
+Identical to S6.2 except the system prompt is the answer-blind expert prompt and the user message shows the full question including the option lines:
+
+\begin{quote}
+User:\\
+Question:\\
+\{question\}\\
+\strut \\
+{[}... same brief-writing RULES block as S6.2 ...{]}
+\end{quote}
+
+\subsection*{S6.4 Reasoning scaffold (R)}\label{s6.4-reasoning-scaffold-r}
+
+Inserted into the solver user message before the question (system prompt = solver system prompt of S6.1):
+
+\begin{quote}
+Work through the problem systematically before answering:\\
+1. Restate precisely what the question asks.\\
+2. List the key facts, definitions, or principles that bear on it.\\
+3. Evaluate each option in turn, stating why it could be right or wrong.\\
+4. Eliminate the options that fail.\\
+5. Commit to the single best remaining option.\\
+Think step by step, then give your final answer.
+\end{quote}
+
+\subsection*{S6.5 Oracle informational tutor prompt}\label{s6.5-oracle-informational-tutor-prompt}
+
+\begin{quote}
+System:\\
+You are a subject-matter expert writing a neutral background briefing that will help a student reason about a hard exam question. You know the correct answer, but you must NOT reveal it or hint at which option is correct.\\
+\strut \\
+User:\\
+Question:\\
+\{question\}\\
+\strut \\
+(For your reference only, the correct answer is \{correct\_answer\}.)\\
+\strut \\
+{[}... same brief-writing RULES block as S6.2 ...{]}
+\end{quote}
+
+\subsection*{S6.6 Solver prompt with generated brief (S, C, oracle)}\label{s6.6-solver-prompt-with-generated-brief-s-c-oracle}
+
+System prompt = solver system prompt of S6.1; the brief is prepended to the question:
+
+\begin{quote}
+User:\\
+Relevant background information:\\
+\{brief\}\\
+\strut \\
+\{question\}\\
+\strut \\
+Use exactly this format:\\
+Answer: \textless\{A/B/...\}\textgreater{}\\
+Confidence: \textless number from 0 to 1\textgreater{}\\
+Explanation: \textless brief justification\textgreater{}
+\end{quote}

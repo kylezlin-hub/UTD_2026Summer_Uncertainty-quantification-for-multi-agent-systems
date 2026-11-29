@@ -1,0 +1,1617 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\ifLuaTeX
+  \usepackage{luacolor}
+  \usepackage[soul]{lua-ul}
+\else
+  \usepackage{soul}
+\fi
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\textbf{When Scaffolding Hurts: Reproducibility of Failure-Dependent
+Intervention Effects in LLM Question Answering}
+
+\textbf{Feng Chen, Kyle Lin\\
+\emph{Working Draft }}
+
+\textbf{\hl{LLM assistance: Large language models were used to assist
+with wording, editing, and drafting portions of the manuscript. All
+research ideas, experimental design, analyses, results, interpretations,
+and final text were reviewed and approved by the authors.}}
+
+\textbf{Abstract}
+
+Inference-time scaffolding---such as generated background information or
+reasoning support---is widely used to improve LLM question answering. We
+show that scaffold effects are failure-dependent and that their apparent
+reproducibility depends on what is held fixed. Using Qwen2.5-7B-Instruct
+on 300 multiple-choice questions from MMLU, MMLU-Pro, and GPQA, we
+distinguish solver-level reproducibility conditional on a fixed realized
+scaffold from reproducibility when the informational scaffold itself is
+regenerated.
+
+Among 137 baseline failures, response classifications are highly
+reproducible when a generated informational brief is held fixed and only
+solver samples vary: reciprocal cross-fitting agrees for 130 of 137
+questions (94.9\%; Cohen's~\(\kappa = 0.891\)). This conditional solver
+stability does not imply scaffold-regeneration stability. When
+independently generated informational briefs are evaluated with fresh
+solver samples, fine-grained informational-response categories reproduce
+for only 11 of 36 (30.6\%) initially informationally responsive or
+discordant failures, although 24 of 36 (66.7\%) remain responsive to at
+least one regenerated informational intervention.
+
+Persistent failures show a contrasting pattern: 87 of 98 (88.8\%)
+initially persistent failures remain persistent under regenerated
+informational briefs and fresh solver samples. Thus, under the tested
+informational interventions, fine-grained successful-response categories
+are less reproducible than operational non-response. Scaffolding can
+also harm answers that do not require repair: across four non-oracle
+support conditions, accuracy on independently screened
+baseline-stable-correct questions decreases by 7--14 percentage points,
+with correct-to-incorrect reversals under every intervention. Moreover,
+questions with similarly near-zero held-out control performance can
+exhibit sharply different repair outcomes, showing that baseline failure
+severity alone does not determine repairability.
+
+These findings motivate treating inference-time scaffolding as a
+stochastic, hierarchical intervention whose effects vary across
+questions, scaffold instances, and solver samples. Repeated solver
+sampling under one fixed scaffold can therefore overstate end-to-end
+intervention reliability when deployed support is generated anew.
+
+\hl{We additionally conduct an independent full-pipeline replication on
+Llama 3.1 8B to assess generalization beyond a single model family
+(still working on this\ldots).}
+
+\textbf{1. Introduction}
+
+Large language models (LLMs) increasingly rely on inference-time
+scaffolding to improve outputs without modifying model parameters.
+Common approaches provide retrieved or generated background information,
+elicit intermediate reasoning, aggregate repeated samples, or allocate
+additional inference-time computation. These methods share a basic
+intuition: when an initial response is unreliable, additional
+information or reasoning may help the model recover.
+
+That intuition is useful but incomplete. Additional context can distract
+rather than help, reasoning support does not improve every question, and
+inference-time computation can have heterogeneous effects across inputs.
+A scaffold may repair one failure, leave another unchanged, and degrade
+an answer the model would otherwise produce reliably. Its effect
+therefore depends not only on the intervention applied, but also on the
+failure being treated.
+
+This raises a related question that is often not separately
+quantified:~\textbf{how reproducible is an observed scaffold
+effect?}~Suppose an informational brief repairs a failed question.
+Repeatedly solving the question with that same brief can establish
+whether the improvement is stable across solver stochasticity. It does
+not establish that the intervention itself is reproducible. Applying the
+intervention again can produce a different informational brief and,
+consequently, a different downstream outcome. An intervention may
+therefore appear reliable when evaluated under one fixed scaffold while
+being less reproducible when the scaffold is generated again.
+
+Generated scaffolds introduce a stochastic layer beyond solver sampling.
+For a given question, outcomes may vary across generated scaffold
+instances and across solver generations conditional on a fixed scaffold.
+Benchmark averages aggregate these sources of variation, whereas
+repeated sampling under one realized scaffold characterizes only solver
+variability conditional on that scaffold. Evaluating inference-time
+support therefore requires distinguishing reproducibility of the
+solver's response to one scaffold from reproducibility when the scaffold
+itself is regenerated.
+
+We formalize this distinction hierarchically. Let~\(q\)~denote a
+question,~\(i\)~an intervention type, and~\(k\)~a realized scaffold
+instance. The effect of that realized scaffold relative to an
+unscaffolded control is
+
+\[\tau\left( i,k \mid q \right).
+\]
+
+Averaging over possible scaffold instances gives the question-level
+effect,
+
+\[\tau(i \mid q) = \mathbb{E}_{k \sim P\left( k, \mid iq \right)}\left\lbrack \tau\left( i,k \mid q \right) \right\rbrack,
+\]
+
+and averaging further over questions gives the benchmark-level effect,
+
+\[\tau(i) = \mathbb{E}_{q}\left\lbrack \tau(i \mid q) \right\rbrack.
+\]
+
+Thus,
+
+\[\tau\left( i,k \mid q \right) \rightarrow \tau(i \mid q) \rightarrow \tau(i).
+\]
+
+Repeated solver sampling under one fixed scaffold characterizes solver
+variability conditional on the realized instance~\(k\), but does not
+establish whether the intervention effect is stable across independently
+generated scaffold realizations.
+
+To separate these sources of reproducibility empirically, we study
+Qwen2.5-7B-Instruct on 300 multiple-choice questions drawn from MMLU,
+MMLU-Pro, and GPQA. A prompt-matched baseline screen separates questions
+answered reliably without support from baseline failures. We then
+evaluate controlled informational and reasoning interventions in two
+complementary analyses. In the first, a generated informational brief is
+held fixed while response categories are cross-fitted across disjoint
+solver samples. In the second, new informational briefs are
+independently generated and evaluated with fresh solver samples to test
+whether response behavior persists when the intervention is applied
+again.
+
+The two analyses yield different views of reproducibility. With a
+scaffold held fixed, response classifications are highly reproducible
+across solver samples. When informational scaffolds are regenerated,
+fine-grained response categories are substantially less stable, although
+many cases remain responsive to at least one informational intervention.
+Persistent failures show a contrasting pattern: most failures initially
+classified as persistent remain persistent under independently
+regenerated informational support. We also find that scaffolding can
+harm independently screened baseline-correct answers and that baseline
+failure severity alone does not determine repairability.
+
+Our contributions are fourfold:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{We show that inference-time scaffolding is not uniformly
+  beneficial.}~Informational and reasoning support can repair some
+  failures while degrading answers the model already produces reliably.
+\item
+  \textbf{We distinguish solver-level reproducibility from
+  scaffold-regeneration reproducibility.}~Response classifications can
+  be stable across solver samples conditional on a fixed realized
+  scaffold while changing substantially when the scaffold itself is
+  regenerated.
+\item
+  \textbf{We identify an asymmetry in response
+  reproducibility.}~Fine-grained successful-response categories are less
+  reproducible across regenerated informational scaffolds, whereas
+  initially persistent failures largely remain persistent.
+\item
+  \textbf{We formalize scaffold effectiveness as a hierarchical
+  intervention effect.}~The framework separates failure-level
+  heterogeneity, scaffold-instance variation, and residual solver
+  stochasticity, clarifying what benchmark averages and fixed-scaffold
+  repeated sampling do---and do not---establish.
+\end{enumerate}
+
+Together, these findings argue against treating inference-time
+scaffolding as a fixed treatment summarized by a single benchmark
+average. A generated scaffold is itself a stochastic intervention whose
+apparent effect can depend on the question, the intervention type, the
+realized support instance, and downstream solver sampling. Reliable
+evaluation should therefore ask not only whether scaffolding helps on
+average, but which failures it helps, whether those effects survive
+scaffold regeneration, and which response patterns remain reproducible
+when the intervention is applied again.
+
+To our knowledge, prior evaluations have not separately quantified
+solver-level and scaffold-regeneration reproducibility for
+failure-dependent inference-time interventions while jointly measuring
+harm to independently screened baseline-correct answers and the
+differential stability of successful repair versus persistent
+non-response.
+
+\textbf{2. Related Work}
+
+\textbf{2.1 Inference-Time Scaffolding and Adaptive Intervention}
+
+A broad class of methods seeks to improve language-model performance at
+inference time without modifying model parameters. Retrieval-augmented
+generation conditions generation on external evidence, chain-of-thought
+prompting elicits intermediate reasoning, and self-consistency
+aggregates answers across multiple sampled reasoning trajectories
+\textbackslash citep\{lewis2020rag,wei2022cot,wang2023selfconsistency\}.
+More recent work studies sampling, search, verification, and adaptive
+allocation of inference-time computation as forms of test-time scaling
+\textbackslash citep\{snell2024testtime\}. These methods demonstrate
+that additional information, reasoning, or computation can substantially
+improve performance, but the benefit need not be uniform across inputs.
+
+This heterogeneity has motivated methods that selectively determine
+whether and how additional support should be applied. Self-RAG learns to
+retrieve on demand and reflect on retrieved evidence; Adaptive-RAG
+selects among no-retrieval, single-step retrieval, and iterative
+retrieval according to estimated question complexity; and Maekawa et al.
+show that retrieval can be unnecessary or harmful for some facts and
+develop selective retrieval strategies
+\textbackslash citep\{asai2024selfrag,jeong2024adaptiverag,maekawa2024retrieval\}.
+More recently, Select-then-Solve compares multiple inference-time
+reasoning paradigms and finds substantial task-dependent
+complementarity, motivating routing among alternative reasoning
+procedures rather than using one procedure universally
+\textbackslash citep\{zhou2026select\}.
+
+Our work is aligned with this shift from asking whether scaffolding
+improves average performance to asking which failures respond to which
+interventions. We address a complementary question: whether an observed
+failure-specific intervention response is itself reproducible. In
+particular, we distinguish repeated solver sampling conditional on one
+realized support instance from independently regenerating the support
+that conditions the solver. This distinction separates the stability of
+downstream inference from the stability of the intervention-generation
+procedure.
+
+Self-consistency provides a useful contrast. It explicitly exploits
+variability across downstream reasoning trajectories under the same
+input prompt and context
+\textbackslash citep\{wang2023selfconsistency\}. Our fixed-scaffold
+experiment similarly characterizes repeated solver behavior conditional
+on fixed support, whereas our regeneration experiment asks whether the
+observed intervention response persists when the support artifact itself
+is independently instantiated again.
+
+\textbf{2.2 Generated Context and Scaffold-Instance Variability}
+
+Language-model-generated support predates the present study. Generated
+Knowledge Prompting first generates potentially useful knowledge and
+then supplies that knowledge as additional input for downstream
+reasoning \textbackslash citep\{liu2022generated\}. GenRead similarly
+replaces document retrieval with a generate-then-read pipeline in which
+an LLM produces contextual documents before answering
+\textbackslash citep\{yu2023genread\}. These methods establish generated
+text as an inference-time source of contextual support rather than
+treating the original question as the solver's only input.
+
+Importantly, prior work has already recognized that such generated
+context is stochastic. Su et al. use a two-stage
+context-generation-and-answering procedure for open-domain question
+answering and explicitly marginalize across generated contexts to
+improve accuracy and reduce context uncertainty
+\textbackslash citep\{su2023context\}. GenRead likewise encourages
+diversity across generated documents so that different contextual
+realizations cover different information
+\textbackslash citep\{yu2023genread\}. Thus, the observation that
+generated support can vary across realizations is not itself our
+contribution.
+
+A related literature shows that supplying additional context does not
+guarantee improvement. Irrelevant information can substantially distract
+language models, and even relevant long-context information may be used
+unreliably depending on its placement
+\textbackslash citep\{shi2023irrelevant,liu2024lost\}. Retrieval
+augmentation can likewise reduce performance when retrieval is
+unnecessary or mismatched to the question
+\textbackslash citep\{maekawa2024retrieval\}. These findings motivate
+treating additional context as an intervention with both potential
+benefit and potential cost rather than as a monotonic enhancement.
+
+Our question differs from work that primarily improves aggregate
+performance by generating, sampling, filtering, or marginalizing over
+multiple contexts. We ask whether an observed failure-specific
+intervention response under one realized scaffold reproduces when the
+same scaffold-generation procedure is independently instantiated again.
+Conceptually, we distinguish the realized-scaffold effect,
+
+\[\tau\left( i,k \mid q \right),
+\]
+
+from the question-level intervention effect averaged over possible
+scaffold realizations,
+
+\[\tau(i \mid q) = \mathbb{E}_{k}\left\lbrack \tau\left( i,k \mid q \right) \right\rbrack.
+\]
+
+Repeated solver sampling under a fixed scaffold characterizes solver
+variability conditional on one realized scaffold and provides an
+estimate of its realized-instance effect, without establishing whether
+that observed effect reproduces across independently generated scaffold
+realizations or is representative of the question-level intervention
+effect. This distinction turns generated-context uncertainty into a
+question of intervention reproducibility.
+
+\textbf{2.3 Prompt Sensitivity and Stochastic LLM Evaluation}
+
+A parallel literature has documented substantial sensitivity in LLM
+evaluation pipelines. POSIX measures changes in model behavior under
+intent-preserving prompt variations, while ProSA studies prompt
+sensitivity at the instance level and shows that sensitivity differs
+across datasets, models, and tasks
+\textbackslash citep\{chatterjee2024posix,zhuo2024prosa\}. ReliableEval
+treats meaning-preserving prompt perturbations as a stochastic component
+of evaluation and develops a procedure for determining how much prompt
+resampling is required for reliable estimates
+\textbackslash citep\{lior2025reliableeval\}.
+
+Recent work further emphasizes that different components of an LLM
+pipeline can introduce distinct sources of variation, including prompt
+choice, model choice, decoding randomness, and evaluation procedures
+\textbackslash citep\{haase2026variability,messing2026measurement\}.
+Related work on inference-procedure reproducibility likewise argues that
+the evaluated object should be the complete procedure rather than only
+one realized output \textbackslash citep\{hariri2026testtime\}.
+Concurrent work on LLM judging similarly separates within-prompt
+sampling variation from between-prompt instability, illustrating how
+low-repeat estimates can conflate distinct stochastic layers
+\textbackslash citep\{feng2026secondorder\}.
+
+Our setting introduces a related but distinct nested structure. The
+varying input is not an arbitrary paraphrase of the original prompt; it
+is the output of a stochastic intervention-generation procedure intended
+to alter downstream inference. We therefore separately examine
+solver-level variation under a fixed realized scaffold and
+scaffold-instance variation when the intervention is independently
+regenerated. Our estimand is also different from generic
+prompt-stability or benchmark-score analyses: we study the
+reproducibility of question-specific intervention responses.
+
+\textbf{2.4 Positioning of This Work}
+
+Prior work has established several components of the problem separately.
+Inference-time reasoning, retrieval, and additional computation can
+improve model performance, but their benefits are heterogeneous;
+adaptive methods consequently seek to route different inputs toward
+different inference strategies. Generated knowledge and context are
+themselves stochastic, and sampling multiple contexts can reduce context
+uncertainty. Separately, prompt-sensitivity and evaluation research
+shows that repeated model calls and repeated prompt or pipeline
+realizations represent distinct sources of variation.
+
+Unlike methods that sample or marginalize contexts to improve average
+accuracy, we use independently regenerated support instances to test
+whether an observed failure-specific intervention response itself
+reproduces. We connect these lines of work through a failure-dependent
+intervention framework that distinguishes three levels:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{Failure-level heterogeneity:}~Different questions can respond
+  differently to the same intervention.
+\item
+  \textbf{Solver-level stochasticity:}~Repeated solver generations can
+  differ under a fixed realized scaffold.
+\item
+  \textbf{Scaffold-instance variation:}~Independently generated
+  realizations of the same intervention can produce different effects.
+\end{enumerate}
+
+This framing explains why aggregate improvements can coexist with harm
+to baseline-stable-correct answers, strong repair for some failures,
+persistent non-response for others, and instability in the specific
+route to successful repair. Our contribution is therefore not the
+observation that scaffolding can hurt, nor the observation that
+generated support or LLM outputs are stochastic. Instead, we jointly
+characterize failure-dependent intervention response and distinguish its
+reproducibility under solver resampling from its reproducibility under
+scaffold regeneration. The resulting analysis reveals an asymmetry not
+visible under fixed-scaffold evaluation alone: under the tested
+intervention family, operational persistent non-response is
+substantially more reproducible than the fine-grained route to
+successful informational repair.
+
+\textbf{3. Results}
+
+\textbf{3.1 Baseline screening identifies a sharply separated failure
+cohort}
+
+We first separate questions the model answers reliably without support
+from questions that fail the prompt-matched baseline screen. Of 300
+questions, 163 are correct on all three baseline samples and 137 fail
+the~\(3/3\)~criterion. Baseline outcomes are strongly bimodal: 298 of
+300 questions are either correct on all three samples or incorrect on
+all three, with only two questions showing mixed outcomes.
+
+We use the 137 baseline failures to examine whether
+intervention-response behavior is reproducible across different sources
+of inference-time stochasticity.
+
+\textbf{3.2 Response classifications are highly reproducible under fixed
+scaffolds}
+
+We first ask whether failure-specific response patterns reproduce when
+the generated scaffolds are held fixed and only solver sampling changes.
+Using Split A as the reference classification yields 15
+information-responsive, 13 choice-conditioned-responsive, 8
+discordant-information-responsive, 3 reasoning-responsive/other, and 98
+persistent failures.
+
+Under reciprocal cross-fitting, response classifications agree across
+disjoint solver splits for~\textbf{130 of 137 failures}~(94.9\%; 95\%
+CI, 89.8--97.5\%; Cohen's~\(\kappa = 0.891\)). Because both splits use
+the same realized informational scaffolds, this result measures
+reproducibility across solver sampling conditional on fixed scaffold
+instances rather than reproducibility of the scaffold-generation
+procedure.
+
+The category-specific intervention profiles also reproduce on held-out
+solver samples. Across the two reciprocal directions,
+information-responsive failures show large gains under both option-blind
+information (\(\Delta_{S} = 0.73\)--\(0.79\)) and choice-conditioned
+information (\(\Delta_{C} = 0.82\)--\(0.89\)), with much smaller
+reasoning effects. Choice-conditioned-responsive failures respond
+primarily to choice-conditioned information
+(\(\Delta_{C} = 0.86\)--\(1.00\)), while option-blind informational
+effects remain small (\(\Delta_{S} = - 0.02\)--\(0.14\)).
+Discordant-information failures respond strongly to option-blind support
+(\(\Delta_{S} = 0.91\)--\(0.92\)) but show essentially no gain under
+choice-conditioned support (\(\Delta_{C} = 0.00\)~in both directions).
+Reasoning-responsive cases show their largest effect under reasoning
+support (\(\Delta_{R} = 0.44\)--\(0.67\)), although the category is
+small (\(n = 3\)~under the Split-A reference classification
+and~\(n = 4\)~under Split B). Persistent failures show effects near zero
+across all three individual interventions,
+with~\(\mid \Delta \mid \leq 0.03\)~in both reciprocal directions
+(\textbf{Figure 1}).
+
+Thus, conditional on fixed scaffold realizations, failure-specific
+intervention-response patterns are highly reproducible across solver
+sampling.
+
+\includegraphics[width=6.5in,height=2.70972in]{media/media/image1.png}
+
+\textbf{Figure 1:} \textbf{Fixed-scaffold response classifications are
+highly reproducible across solver samples.}~\textbf{(A)}~Row-normalized
+cross-split confusion matrix for the 137 baseline failures. Response
+categories are assigned independently from Split A and Split B, each
+comprising four solver generations per condition while holding the
+realized informational scaffolds fixed. Cells
+show~\(P\left( \text{Split~B~category} \mid \text{Split~A~category} \right)\)~and
+question counts. Classifications agree for 130 of 137 failures (94.9\%;
+Cohen's~\(\kappa = 0.891\)), with a strong diagonal
+pattern.~\textbf{(B)}~Held-out intervention effects on Split B for
+categories assigned using Split A. Points show category-level mean
+recovery relative to the matched control for option-blind information
+(\(\Delta_{S}\)), choice-conditioned information (\(\Delta_{C}\)), and
+reasoning support (\(\Delta_{R}\)); horizontal bars denote 95\%
+bootstrap confidence intervals from 10,000 question-level resamples.
+Categories exhibit distinct held-out response profiles, whereas
+persistent failures show effects near zero across all three individual
+interventions.
+
+\textbf{3.3 Fine-grained response reproducibility is lower across
+regenerated scaffolds}
+
+We next ask whether this apparent stability persists when the
+informational scaffolds themselves are regenerated. This analysis
+focuses on the 36 failures whose original Split-A classification is
+defined by informational response: 15 information-responsive, 13
+choice-conditioned-responsive, and 8 discordant-information-responsive
+cases. The three reasoning-responsive/other cases are excluded from this
+exact informational-category replication analysis because their original
+classification is not defined by an informational response.
+
+When new informational briefs are independently generated and evaluated
+with fresh solver samples, only~\textbf{11 of 36 failures}~(30.6\%; 95\%
+CI, 18.0--46.9\%) reproduce their original fine-grained
+informational-response category. Nevertheless,~\textbf{24 of
+36}~(66.7\%; 95\% CI, 50.3--79.8\%) remain responsive to at least one
+regenerated informational intervention. The remaining 12 cases become
+non-responsive to both regenerated informational conditions
+(\textbf{Figure 2A})
+
+Successful informational repair therefore often remains possible after
+scaffold regeneration, but the particular form of successful response is
+substantially less reproducible across scaffold realizations than
+fixed-scaffold solver sampling would suggest.
+
+\textbf{3.4 Persistent non-response is substantially more reproducible}
+
+Scaffold regeneration produces a contrasting pattern among failures
+initially classified as persistent. Of 98 initially persistent
+failures,~\textbf{87 remain persistent}~(88.8\%; 95\% CI, 81.0--93.6\%)
+after independently regenerated option-blind and choice-conditioned
+informational briefs are evaluated with fresh solver samples. The
+remaining 11 switch to information-responsive (\(n = 3\)),
+choice-conditioned-responsive (\(n = 5\)), or
+discordant-information-responsive (\(n = 3\)) categories.
+
+Among the 87 stable-persistent cases,~\textbf{81 show zero gain under
+both regenerated informational conditions}. The remaining six show
+either a subthreshold option-blind gain or a non-positive change; no
+stable-persistent case reaches the
+prespecified~\(G \geq 2\)~responsiveness criterion. Across these 87
+questions, the maximum regenerated option-blind gain is~\(+ 1\)~correct
+response out of four, and the maximum regenerated choice-conditioned
+gain is zero (\textbf{Figure 2B}).
+
+A separate validation using \textbf{combined non-oracle support}
+provides a similar picture. This condition supplies both informational
+and reasoning support but plays no role in defining the primary response
+categories. Across the full eight solver generations of the original
+experiment, combined support fails to meet the responsiveness criterion
+for \textbf{97 of 98 initially persistent questions}, with a mean
+accuracy difference relative to control of -0.004. This
+out-of-classification check suggests that persistent non-response is not
+simply an artifact of evaluating informational and reasoning
+interventions separately.
+
+Taken together with the regeneration results in Section 3.3, these
+findings show that \textbf{operational non-response is substantially
+more reproducible than the fine-grained route to successful
+informational repair} under the intervention family studied here.
+
+\includegraphics[width=6.5in,height=3.39653in]{media/media/image2.png}
+
+\textbf{Figure 2:} \textbf{Scaffold regeneration reduces fine-grained
+response reproducibility, whereas persistent non-response remains
+largely stable.}~\textbf{(A)}~Row-normalized transition matrix from the
+initial Split-A response category under fixed informational scaffolds to
+the response state under independently regenerated informational briefs
+and fresh solver samples. Rows show the 36 failures initially classified
+as information-responsive (\(n = 15\)), choice-conditioned responsive
+(\(n = 13\)), or discordant-information responsive (\(n = 8\)); columns
+show the regenerated informational-response state. Cells report the
+conditional transition probability and count. Only 11 of 36 failures
+(30.6\%; 95\% Wilson CI, 18.0--46.9\%) reproduce the same fine-grained
+informational-response category, although 24 of 36 (66.7\%; 95\% CI,
+50.3--79.8\%) remain responsive to at least one regenerated
+informational intervention.~\textbf{(B)}~Outcomes under regenerated
+informational briefs for the 98 failures initially classified as
+persistent. Persistent non-response reproduces for 87 of 98 cases
+(88.8\%; 95\% Wilson CI, 81.0--93.6\%); the remaining 11 transition to
+choice-conditioned responsive (\(n = 5\)), information-responsive
+(\(n = 3\)), or discordant-information responsive (\(n = 3\)). Of the 87
+stable-persistent cases, 81 show zero gain under both regenerated
+informational conditions, and none reaches
+the~\(G \geq 2\)~responsiveness threshold.
+
+\textbf{3.5 Scaffolding can harm answers that do not require repair}
+
+The need to characterize intervention response is reinforced by the
+behavior of questions that do not require repair. Among the 163
+independently screened baseline-stable-correct questions, matched
+no-support control accuracy is 0.962. Every primary non-oracle scaffold
+reduces mean accuracy relative to control.
+
+The decreases range from~\textbf{7.4 to 14.0 percentage points (Figure
+3)}, and every intervention produces correct-to-incorrect reversals.
+Intervention heterogeneity therefore spans not only successful versus
+unsuccessful repair among baseline failures, but also outright
+degradation of answers the model otherwise produces reliably.
+
+\includegraphics[width=6.5in,height=2.77778in]{media/media/image3.png}
+
+\textbf{Figure 3. Inference-time scaffolding can degrade questions the
+model already answers reliably.} Among 163 independently screened
+baseline-stable-correct questions, all four non-oracle support
+conditions reduce mean accuracy relative to the no-support control. (A)
+Mean accuracy by condition. (B) Mean change in accuracy relative to
+control; negative values indicate degradation. Error bars show 95\%
+confidence intervals..
+
+\textbf{3.6 Baseline failure severity does not determine repairability}
+
+Poor baseline performance alone does not identify which failures are
+repairable. GPQA choice-conditioned-responsive failures (\(n = 7\)) have
+near-zero held-out control accuracy in both reciprocal directions
+(\(0.000\)~and~\(0.071\)) but show large held-out gains from
+choice-conditioned support:
+
+\[\Delta_{C} = 0.86\text{–}1.00.
+\]
+
+By contrast, persistent MMLU-Pro failures (\(n = 41\)--\(42\)) have
+similarly low held-out control accuracy (\(0.024\)--\(0.048\)) but
+essentially no benefit from the same intervention:
+
+\[\Delta_{C} = 0.00\text{–}0.01.
+\]
+
+Thus, similarly severe baseline failures can exhibit sharply different
+intervention responses. Baseline failure severity alone is therefore
+insufficient to characterize repairability (Figure4).
+
+\includegraphics[width=6.5in,height=2.65764in]{media/media/image4.png}
+
+\textbf{Figure 4. Similar baseline failure severity can correspond to
+sharply different repairability within each benchmark.} Points show
+held-out control accuracy and the largest held-out scaffold gain for
+baseline failures, stratified by operational response category and
+benchmark. Questions with similarly near-zero unaided accuracy can
+exhibit intervention gains ranging from approximately zero to
+near-complete recovery, indicating that baseline failure severity alone
+does not determine repairability.
+
+\textbf{3.7 Scaffold-instance variation provides supporting evidence}
+
+A complementary variance decomposition provides supporting evidence that
+scaffold realization contributes materially to outcome variability. For
+option-blind informational support in the~\textbf{39-question initial
+non-persistent regeneration cohort}, each question contributes two
+scaffold realizations: the original brief evaluated with eight solver
+generations and a newly generated brief evaluated with four fresh solver
+generations.
+
+A Gaussian mixed-effects decomposition attributes~\textbf{60.4\%}~of
+estimated outcome variance to scaffold instance (95\% bootstrap CI,
+34.8--83.2\%), compared with~\textbf{18.9\%}~to question identity
+and~\textbf{20.7\%}~to residual solver variation (Figure 5).
+
+A logistic latent-scale sensitivity analysis yields the same qualitative
+ordering, estimating scaffold-instance variation as the largest
+component, although with substantially wider uncertainty. Because only
+two scaffold instances are observed per question and many
+question-by-scaffold cells are perfectly separated, these estimates
+should not be interpreted as precise population variance shares.
+Instead, they provide supporting evidence for the descriptive result
+above: scaffold realization can contribute meaningful uncertainty beyond
+solver stochasticity conditional on a fixed brief.
+
+\includegraphics[width=6.5in,height=2.96181in]{media/media/image5.png}
+
+\textbf{Figure 5. Scaffold-instance variation is the largest estimated
+variance component for option-blind informational support.}~The analysis
+includes 39 initially non-persistent failures, each with an original
+brief evaluated over eight solver generations and an independently
+regenerated brief evaluated over four fresh generations.~\textbf{(A)}~In
+the Gaussian REML model, scaffold instance accounts for 60.4\% of
+estimated outcome variance (95\% bootstrap CI, 34.8--83.2\%), compared
+with 18.9\% for between-question variation and 20.7\% for residual
+solver variation.~\textbf{(B)}~The logistic latent-scale sensitivity
+analysis yields the same qualitative ordering, estimating an 88.2\%
+scaffold-instance share (95\% CI, 12.5--92.5\%); residual variance is
+fixed at~\(\pi^{2}/3\). Confidence intervals use question-level
+bootstrap resampling. Because each question contributes only two
+scaffold realizations, estimates are interpreted as supporting evidence
+rather than precise population variance shares.
+
+\textbf{3.8 Results summary}
+
+Taken together, these analyses reveal two distinct notions of
+intervention reproducibility. Conditional on fixed realized scaffolds,
+failure-specific response patterns are highly stable across solver
+samples. This fixed-scaffold stability does not generally extend to
+independently regenerated informational scaffolds: exact response
+categories reproduce much less often, even though many failures remain
+responsive to at least one regenerated informational intervention.
+Persistent non-response shows a contrasting structure, remaining highly
+reproducible across scaffold regeneration.
+
+The broader results reinforce why this distinction matters. Scaffolding
+can degrade answers that do not require repair, while failures with
+similarly poor baseline performance can respond very differently to the
+same intervention. Repeated solver sampling under fixed realized
+scaffolds can therefore provide an incomplete---and overly
+stable---picture of intervention-response reproducibility when the
+scaffold is regenerated.
+
+\textbf{\hl{{[}Insert Llama 3.1 8B replication result here when
+complete.{]}}}
+
+\textbf{Table 1. Reproducibility across stochastic layers}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3832}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1262}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1752}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3154}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\textbf{Analysis}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Population}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Reproduced}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Interpretation}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Fixed scaffold, new solver samples & 137 & \textbf{130/137 (94.9\%)} &
+Conditional solver stability \\
+Fresh scaffold, exact category & 36 & \textbf{11/36 (30.6\%)} &
+Fine-grained repair-route stability \\
+Fresh scaffold, any informational response & 36 & \textbf{24/36
+(66.7\%)} & Coarse repairability stability \\
+Fresh scaffold, persistence & 98 & \textbf{87/98 (88.8\%)} & Persistence
+stability \\
+\end{longtable}
+}
+
+These percentages measure different reproducibility criteria and
+populations, rather than treating them as directly interchangeable
+estimates.
+
+\textbf{4. Discussion}
+
+\textbf{4.1 Apparent reproducibility depends on what is held fixed}
+
+The central finding of this study is that the apparent reproducibility
+of an inference-time intervention depends on what is held fixed. When
+generated informational scaffolds are held fixed and only solver
+generations are resampled, intervention-response patterns appear highly
+stable. Across 137 baseline failures, reciprocal cross-fitting assigns
+the same operational response category to 130 questions across disjoint
+solver splits (94.9\%; Cohen's~\(\kappa = 0.891\)). Because the same
+realized informational briefs are reused across both splits, however,
+this result establishes reproducibility across solver
+sampling~\textbf{conditional on fixed scaffolds}. It does not establish
+that the intervention will reproduce the same response when its
+generated support is instantiated again.
+
+The scaffold-regeneration experiment exposes this distinction. Among the
+36 failures whose initial classification is defined by informational
+response, only 11 (30.6\%) reproduce the same fine-grained
+informational-response category after option-blind and
+choice-conditioned briefs are independently regenerated and evaluated
+with fresh solver samples. Nevertheless, 24 of 36 (66.7\%) remain
+responsive to at least one regenerated informational intervention. Thus,
+the broader conclusion that a failure can benefit from informational
+support is more reproducible than the particular form of informational
+response originally observed.
+
+This distinction follows from the hierarchical structure of generated
+scaffolding. Repeated solver sampling under one realized scaffold both
+estimates the realized-instance
+effect~\(\tau\left( i,k \mid q \right)\)~and characterizes solver
+variability conditional on that scaffold: how question~\(q\)~responds to
+intervention~\(i\)~given scaffold realization~\(k\). Deployment systems
+that regenerate support encounter an additional source of variation
+because~\(k\)~itself changes. A response pattern can therefore be
+estimated under one scaffold instance while remaining less reproducible
+when the same intervention is applied again with newly generated
+support.
+
+The variance decomposition provides supporting evidence for this
+interpretation. For option-blind informational support, scaffold
+instance is the largest estimated component of outcome variation in the
+Gaussian REML analysis, and the logistic latent-scale sensitivity
+analysis yields the same qualitative ordering. Because only two scaffold
+realizations are observed per question and uncertainty is substantial,
+these estimates should not be interpreted as precise population variance
+shares. Rather, they reinforce the direct regeneration result: variation
+in generated support can materially affect observed intervention
+responses.
+
+This issue extends beyond tutor-generated briefs. Retrieval outputs,
+summaries, critiques, plans, synthetic demonstrations, tool results, and
+other intermediate artifacts can vary across repeated executions. If
+such artifacts are regenerated during deployment, evaluations that
+repeatedly sample the solver while holding one artifact fixed may
+overstate the reproducibility of the complete intervention.
+
+\textbf{4.2 Persistent non-response is more reproducible than the route
+to successful repair}
+
+The regeneration experiment also reveals an asymmetry between successful
+repair and operational non-response. Fine-grained successful
+informational responses are relatively sensitive to scaffold
+regeneration, whereas persistent non-response is substantially more
+reproducible.
+
+Of the 98 failures initially classified as persistent, 87 remain
+persistent after independently regenerated option-blind and
+choice-conditioned informational briefs are evaluated with fresh solver
+samples (88.8\%). This stability is not primarily explained by questions
+narrowly missing the responsiveness threshold. Among these 87
+stable-persistent cases, 81 show zero gain under both regenerated
+informational conditions. The remaining six show either a subthreshold
+option-blind gain or a non-positive change; no stable-persistent case
+reaches the~\(G \geq 2\)~responsiveness criterion. The largest
+regenerated option-blind gain is~\(+ 1\)~correct response out of four,
+and the largest regenerated choice-conditioned gain is zero.
+
+A separate out-of-classification analysis using combined non-oracle
+support yields a similar pattern. This intervention supplies both
+informational and reasoning support but does not participate in defining
+the primary response categories. Across the original eight-draw
+experiment, 97 of 98 initially persistent failures remain below the
+responsiveness threshold, with a mean accuracy difference relative to
+control of approximately~\(- 0.004\). Because this combined-support
+condition uses the original experiment rather than independently
+regenerated combined scaffolds, it should be interpreted as
+complementary evidence rather than part of the scaffold-regeneration
+test.
+
+A concise interpretation is:
+
+\textbf{Failure to repair is more stable than the particular route to
+successful repair.}
+
+More precisely, operational non-response is substantially more
+reproducible than the fine-grained route to successful informational
+repair under the intervention family studied here. This does not imply
+that these questions are intrinsically or universally unrepairable.
+Persistence is conditional on the model, prompts, support mechanisms,
+and response criterion examined here. External retrieval, tools,
+stronger models, or qualitatively different forms of assistance may
+repair some of these failures. The narrower conclusion is that, once a
+failure shows persistent non-response to the tested intervention family,
+that non-response is highly reproducible under the independent scaffold
+regeneration examined here.
+
+This asymmetry may matter for intervention routing. A single observed
+successful repair does not necessarily identify a reproducible repair
+pathway, because a different realization of the same support procedure
+may produce a different response. Persistent non-response, by contrast,
+appears to provide a comparatively stronger signal that repeatedly
+applying closely related forms of support is unlikely to be productive.
+
+\textbf{4.3 Scaffolding can impose costs when repair is unnecessary}
+
+Scaffolding also carries costs when intervention is not needed. Among
+the 163 questions independently screened as baseline-stable-correct, the
+four non-oracle support conditions reduce accuracy by 7--14 percentage
+points relative to the no-support control. Correct-to-incorrect
+reversals occur under every tested intervention.
+
+These results reinforce the interpretation of scaffolding as an
+intervention rather than a monotonic improvement mechanism. Additional
+information or structured reasoning can alter the model's decision
+process in ways that are beneficial for some failures but disruptive for
+already reliable answers. Consequently, an average intervention gain can
+coexist with strong recovery on a subset of failures, negligible effects
+elsewhere, and substantial harm when support is applied unnecessarily.
+
+The practical problem is therefore not simply how to provide more
+inference-time computation or context. It is how to
+determine~\textbf{whether intervention is warranted},~\textbf{which
+intervention is appropriate}, and~\textbf{how reproducibly that
+intervention produces its apparent benefit}.
+
+\textbf{4.4 Implications for intervention selection and evaluation}
+
+Baseline failure severity alone does not resolve this routing problem.
+Questions with similarly near-zero held-out control performance can
+respond very differently to intervention: some remain essentially
+unchanged, whereas others recover strongly under informational or
+reasoning support. Baseline severity therefore characterizes how badly
+the model fails, but not whether or how that failure can be repaired.
+
+An intervention-routing system should consequently estimate more than
+the probability that the current answer is wrong. It should also
+estimate the likely effect of available interventions. The relevant
+decision is not only:
+
+``How likely is the model to be wrong?''
+
+but also:
+
+``Which intervention, if any, is likely to improve the answer?''
+
+Three principles follow for evaluating such systems. First, intervention
+effects should be examined conditionally across questions rather than
+summarized only by benchmark-level averages, because average effects can
+conceal both repair and harm. Second, solver resampling and scaffold
+regeneration should be treated as distinct sources of uncertainty.
+Repeated solver sampling estimates conditional response under a realized
+scaffold, whereas regenerating the scaffold tests a different and more
+deployment-relevant form of reproducibility. Third, evaluation should
+mirror deployment. If a deployed system regenerates retrieval results,
+summaries, critiques, or other support artifacts for each query,
+evaluation should regenerate those artifacts as well rather than
+conditioning on one realized instance.
+
+These observations suggest that intervention selection should
+incorporate~\textbf{intervention-effect uncertainty}~alongside answer
+uncertainty. A system may be highly uncertain about its answer yet
+consistently fail to benefit from available support, while another
+failure of comparable baseline severity may be readily repaired.
+Conversely, a repair observed once may not be stable enough to justify
+relying on that pathway without additional evidence.
+
+\textbf{4.5 Limitations and future work}
+
+Several limitations bound these conclusions. The primary analysis uses
+one model, 300 multiple-choice questions from three benchmarks, and a
+specific set of informational and reasoning interventions. The observed
+response structure may differ for open-ended generation, substantially
+larger models, production retrieval systems, tool-using agents, or
+domains in which external evidence is richer and more directly
+verifiable.
+
+The scaffold-regeneration analysis observes only two independently
+generated informational scaffold realizations per question: the original
+brief and one regenerated brief. This design is sufficient to test
+whether an observed response survives one independent re-instantiation,
+but it does not precisely characterize the full distribution of scaffold
+effects. The variance-component estimates should therefore be
+interpreted as qualitative supporting evidence rather than precise
+population variance shares. Future studies should sample substantially
+more scaffold instances per question to estimate question-level
+scaffold-effect distributions directly.
+
+The response categories are operational definitions based on finite
+samples and a discrete gain threshold. They should not be interpreted as
+latent or intrinsic failure types. Although the~\(G \geq 2\)~criterion
+yields highly reproducible fixed-scaffold classifications and
+sensitivity analyses examine alternative thresholds, individual cases
+can change category when sampling variation moves estimated gains across
+the decision boundary. Likewise, the persistent category denotes
+non-response to the intervention family tested here, not universal
+unrepairability.
+
+Choice-conditioned informational support presents an additional
+interpretive limitation because the tutor observes the candidate answer
+set. The tutor never receives the gold label, and briefs are audited for
+direct answer disclosure and option echo, but these checks cannot
+eliminate every indirect effect of candidate-set exposure. Replication
+with retrieval systems whose evidence is generated independently of
+answer choices would test whether the same response structure persists.
+
+Finally, the present study separates solver stochasticity from one
+additional stochastic layer introduced by generated support, but real
+inference pipelines may contain several nested stochastic components.
+Retrieval, query rewriting, planning, tool selection, critique
+generation, and final answer generation can each introduce additional
+variation. Extending the hierarchical framework to these multi-stage
+systems may help identify which components dominate end-to-end
+intervention reliability.
+
+Taken together, these results suggest that inference-time scaffolding is
+better viewed as a~\textbf{stochastic, hierarchical intervention}~than
+as a fixed enhancement to inference. The relevant question is not only
+whether an intervention improves average accuracy, but whether a
+particular failure benefits from it, whether applying it unnecessarily
+creates harm, and whether apparent intervention gains remain
+reproducible when the support itself is generated again.
+
+\textbf{5. Methods / Experimental Framework}
+
+\textbf{5.1 Datasets, Model, and Baseline Screening}
+
+We evaluate Qwen2.5-7B-Instruct on 300 multiple-choice questions drawn
+evenly from MMLU, MMLU-Pro, and GPQA (100 questions from each
+benchmark). The question set is fixed across all analyses, and
+benchmark-provided gold labels are used for evaluation.
+
+Solver generations use temperature~\(0.7\), top-\(p = 0.9\), and a
+maximum of 512 new tokens. Generated informational briefs are produced
+in separate tutor calls using the same Qwen2.5-7B-Instruct model as the
+solver, with temperature~\(0.5\), top-\(p = 0.9\), and a maximum of 350
+new tokens. For option-blind information, the tutor receives only the
+question stem after candidate choices are removed. For
+choice-conditioned information, the tutor receives the full question and
+candidate choices. In both primary informational conditions, the tutor
+does not receive the gold answer. Tutor and solver calls are isolated:
+generated briefs are passed to the solver only as text and do not share
+conversational state with the tutor call.
+
+Before applying any intervention, each question is solved independently
+three times using the same plain question-answering prompt and decoding
+settings as the subsequent no-support control. A question is
+designated~\emph{baseline-stable-correct}~if all three screening
+attempts are correct; otherwise, it is designated a~\emph{baseline
+failure}. This criterion identifies questions on which unaided
+performance is not reliably correct; it does not imply that every
+baseline failure is answered incorrectly on every stochastic draw.
+
+For Qwen2.5-7B-Instruct, 163 of the 300 questions are
+baseline-stable-correct and 137 fail the screen. Of these 137 failures,
+135 are incorrect on all three screening attempts.
+Baseline-stable-correct questions are retained to quantify the effects
+of applying support when repair is not required, whereas the 137
+baseline failures form the primary intervention-response population.
+
+Exact model identifiers, prompts, benchmark item IDs, seed schedules,
+parsing rules, brief-generation procedures, software versions, and
+malformed-output handling are provided in the supplement.
+
+\textbf{5.2 Intervention Conditions}
+
+All seven conditions are evaluated on all 300 questions; primary
+response-category analyses are restricted to the 137 baseline failures.
+
+The seven inference-time conditions are:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{Control:}~no additional support.
+\item
+  \textbf{Option-blind information}~(\(S\);~knowledge\_blind\_stem): a
+  tutor generates a background-information brief from the question stem
+  alone, with candidate choices removed before generation.
+\item
+  \textbf{Choice-conditioned information}~(\(C\);~knowledge\_blind): a
+  tutor generates an informational brief after seeing the question and
+  candidate choices, but not the gold answer.
+\item
+  \textbf{Oracle information}~(knowledge\_oracle): a tutor additionally
+  receives the gold answer but is instructed not to reveal it. This
+  condition is secondary and is not used to define primary response
+  categories.
+\item
+  \textbf{Reasoning support}~(\(R\)): the solver receives a fixed
+  step-by-step reasoning scaffold without separately generated factual
+  content.
+\item
+  \textbf{Combined non-oracle support}~(both\_blind): the
+  choice-conditioned, gold-answer-blind informational brief is supplied
+  together with the reasoning scaffold.
+\item
+  \textbf{Combined oracle support}~(both\_oracle): the oracle
+  informational brief is supplied together with the reasoning scaffold.
+\end{enumerate}
+
+All conditions use the same underlying solver prompt, answer format, and
+decoding procedure. Generated briefs are screened using predefined rules
+for direct answer disclosure. Oracle briefs receive additional
+gold-option leakage checks, and choice-conditioned briefs are separately
+audited for direct candidate-option echo. Screening criteria and
+regeneration rules are reported in the supplement.
+
+The primary intervention-response classification uses only~\(S\),~\(C\),
+and~\(R\). Oracle and combined-support conditions therefore cannot
+influence category assignment and are used only in secondary analyses.
+
+\textbf{5.3 Hierarchical Sampling Design and Intervention Estimands}
+
+Generated informational support introduces a stochastic level between
+the intervention definition and the solver response. We therefore
+distinguish four indices: question~\(q\), intervention type~\(i\),
+realized scaffold instance~\(k\), and solver draw~\(j\). Let
+
+\[Y_{qikj} \in \left\{ 0,1 \right\}
+\]
+
+indicate whether solver draw~\(j\)~answers question~\(q\)~correctly
+under intervention~\(i\)~using scaffold realization~\(k\). For the
+no-support control,~\(k\)~is omitted because no generated scaffold is
+present.
+
+For interventions with generated scaffolds, the effect of one realized
+scaffold on question~\(q\)~is conceptually
+
+\[\tau\left( i,k \mid q \right) = \mathbb{E}_{j}\text{ }\left\lbrack Y_{qikj} \right\rbrack - \mathbb{E}_{j}\text{ }\left\lbrack Y_{q0j} \right\rbrack,
+\]
+
+where~\(0\)~denotes the no-support control. Averaging over possible
+scaffold realizations gives the question-level intervention effect,
+
+\[\tau(i \mid q) = \mathbb{E}_{k}\text{ }\left\lbrack \tau\left( i,k \mid q \right) \right\rbrack,
+\]
+
+and averaging across questions gives the intervention-level effect,
+
+\[\tau(i) = \mathbb{E}_{q}\text{ }\left\lbrack \tau(i \mid q) \right\rbrack.
+\]
+
+This hierarchy distinguishes reproducibility of solver behavior
+conditional on one realized scaffold,~\(\tau\left( i,k \mid q \right)\),
+from reproducibility when the intervention is applied again and
+generates a new scaffold realization. These quantities define the
+conceptual hierarchy of effects; with only two observed scaffold
+realizations per question, the regeneration experiment probes
+repeatability under an independent re-instantiation rather than
+precisely estimating the expectation over the full scaffold-generation
+distribution.
+
+We examine these sources of variation in two stages.
+
+\textbf{Fixed-scaffold solver resampling.}~For each question,
+one~\(S\)~brief and one~\(C\)~brief are generated. Each brief is then
+held fixed across eight independent solver generations. Control and
+reasoning support likewise receive eight independent solver generations
+per question. For~\(S\)~and~\(C\), variation across these eight outcomes
+reflects solver stochasticity conditional on the same realized
+informational scaffold; it does not incorporate scaffold-generation
+variation.
+
+\textbf{Independent scaffold regeneration.}~For the regeneration phase,
+a new~\(S\)~brief and a new~\(C\)~brief are independently generated for
+each baseline failure using new tutor seeds. Each regenerated brief is
+evaluated with four fresh solver generations, together with a
+contemporaneous fresh four-draw no-support control batch. Fresh solver
+seeds are disjoint from those used in the original experiment.
+
+Thus, for generated informational support, the regeneration design is
+nested and unbalanced: the original scaffold realization contributes
+eight solver outcomes, whereas the independently regenerated realization
+contributes four. The substantive distinction is between two
+independently generated scaffold realizations, rather than merely
+between different tutor seed values.
+
+The regeneration phase is designed to distinguish solver-level
+reproducibility conditional on fixed realized scaffolds from
+reproducibility when the generated scaffold is instantiated anew.
+
+\textbf{5.4 Operational Intervention-Response Categories}
+
+For fixed-scaffold classification, the eight solver outcomes under
+control,~\(S\),~\(C\), and~\(R\)~are divided into two non-overlapping
+four-draw splits, Split A and Split B. Because each informational
+condition uses one fixed scaffold realization in this phase, we suppress
+the scaffold-instance index~\(k\)~below.
+
+For split~\(h \in \left\{ A,B \right\}\), let
+
+\[C_{i}^{(h)}(q) = \sum_{j \in h}^{}Y_{qij}
+\]
+
+denote the number of correct responses, out of four, for
+question~\(q\)~under condition~\(i\). We define split-specific gains
+relative to control as
+
+\[G_{S}^{(h)} = C_{S}^{(h)} - C_{0}^{(h)},\ G_{C}^{(h)} = C_{C}^{(h)} - C_{0}^{(h)},
+\]
+
+and
+
+\[G_{R}^{(h)} = C_{R}^{(h)} - C_{0}^{(h)}.
+\]
+
+We use the operational responsiveness threshold
+
+\[G_{i}^{(h)} \geq 2,
+\]
+
+corresponding to at least two additional correct responses among four
+solver draws relative to control.
+
+Each baseline failure is assigned one mutually exclusive operational
+response category:
+
+\begin{itemize}
+\item
+  \textbf{Information-responsive:}~both~\(S\)~and~\(C\)~satisfy the
+  responsiveness criterion.
+\item
+  \textbf{Choice-conditioned-responsive:}~\(C\)~is responsive
+  but~\(S\)~is not.
+\item
+  \textbf{Discordant-information-responsive:}~\(S\)~is responsive
+  but~\(C\)~is not.
+\item
+  \textbf{Reasoning-responsive/other:}~neither informational
+  intervention is responsive, but~\(R\)~is responsive.
+\item
+  \textbf{Persistent:}~none of~\(S\),~\(C\), or~\(R\)~satisfies the
+  responsiveness criterion.
+\end{itemize}
+
+Categories are assigned according to this hierarchy. Thus, a question
+satisfying an informational-response definition is classified according
+to its~\(S/C\)~response pattern even if reasoning support also satisfies
+the responsiveness criterion.
+
+These labels describe observed responses to the tested intervention
+family and are not claims about latent or intrinsic failure states. In
+particular,~\emph{persistent}~denotes operational non-response to the
+tested interventions under the specified criterion, rather than
+universal unrepairability.
+
+The~\(G \geq 2\)~rule is held fixed for the subsequent
+scaffold-regeneration analysis. Sensitivity to alternative thresholds is
+reported in the supplement.
+
+\textbf{5.5 Fixed-Scaffold Reciprocal Cross-Fitting}
+
+To avoid defining a response category and evaluating its intervention
+effect on the same stochastic outcomes, we use reciprocal cross-fitting.
+
+In the first direction, Split A assigns the operational response
+category and Split B provides held-out control performance and
+intervention effects. In the reciprocal direction, Split B assigns the
+category and Split A provides held-out effects.
+
+For the generated informational conditions, the same
+original~\(S\)~scaffold and the same original~\(C\)~scaffold are shared
+across both splits. Consequently, agreement between Split-A and Split-B
+classifications measures reproducibility across solver samples
+conditional on fixed realized scaffolds. It does not constitute an
+independent test of scaffold-regeneration reproducibility.
+
+Because the two cross-fitting directions partition and reuse the same
+eight solver outcomes, they are not treated as independent replications
+and do not double the sample size. We report raw category agreement,
+Cohen's~\(\kappa = 0.891\), confusion matrices, and category-specific
+agreement metrics. Held-out intervention effects are always measured on
+solver outcomes not used to assign the corresponding category.
+
+For the scaffold-regeneration experiment, the Split-A classification is
+fixed as the reference classification before regenerated-scaffold
+outcomes are evaluated.
+
+\textbf{5.6 Scaffold-Regeneration Reproducibility}
+
+The Split-A reference classification yields 39 initially non-persistent
+baseline failures: 15 information-responsive, 13
+choice-conditioned-responsive, eight discordant-information-responsive,
+and three reasoning-responsive/other cases. The remaining 98 baseline
+failures are initially persistent.
+
+For each of the 137 baseline failures, we independently generate one new
+option-blind informational brief and one new choice-conditioned
+informational brief. Each regenerated brief is evaluated with four fresh
+solver generations, together with a contemporaneous fresh four-draw
+no-support control batch. Fresh gains are computed relative to this
+control batch:
+
+\[G_{S}^{fresh} = C_{S}^{fresh} - C_{0}^{fresh},\ G_{C}^{fresh} = C_{C}^{fresh} - C_{0}^{fresh}.
+\]
+
+The same~\(G \geq 2\)~operational threshold, fixed before evaluation of
+the regenerated-scaffold outcomes, is applied to these fresh outcomes.
+
+For the 36 cases whose original category is defined by informational
+response---information-responsive, choice-conditioned-responsive, or
+discordant-information-responsive---we measure two forms of
+scaffold-regeneration reproducibility:
+
+\begin{itemize}
+\item
+  \textbf{Exact category reproduction}~requires the
+  regenerated~\(S/C\)~response pattern to reproduce the original
+  fine-grained informational category.
+\item
+  \textbf{Informational responsiveness retention}~requires at least one
+  regenerated informational intervention to satisfy the responsiveness
+  criterion, regardless of whether the original fine-grained route to
+  response is preserved.
+\end{itemize}
+
+We additionally report the complete transition matrix across regenerated
+informational-response states.
+
+The three original reasoning-responsive/other cases are excluded from
+the denominator for exact informational-category reproduction because
+their original category is not defined by~\(S/C\)~response. Fresh solver
+evaluation of the fixed reasoning intervention in these cases is treated
+separately and does not constitute reasoning-scaffold regeneration.
+
+For the 98 initially persistent failures, we test whether either
+regenerated informational intervention crosses the same operational
+responsiveness threshold. In this analysis, remaining persistent means
+that neither regenerated~\(S\)~nor regenerated~\(C\)~becomes responsive
+relative to the contemporaneous fresh control. This should be
+interpreted specifically as persistence under regenerated informational
+support, rather than as independent regeneration of the fixed reasoning
+intervention.
+
+Binomial proportions are reported with 95\% Wilson confidence intervals.
+
+\textbf{5.7 Supporting Hierarchical Variance Decomposition}
+
+As a supporting analysis, we quantify the relative contribution of
+question identity, generated scaffold instance, and residual
+within-scaffold variation for option-blind informational support
+(\(S\)).
+
+We restrict the main variance decomposition to option-blind
+informational support, for which the required original and independently
+regenerated scaffold-instance data are available. The analysis uses the
+39-question initially non-persistent regeneration cohort. Each question
+contributes two independently generated~\(S\)~scaffold realizations: the
+original brief evaluated with eight solver generations and the
+regenerated brief evaluated with four fresh solver generations. The
+design is therefore nested and unbalanced.
+
+Our primary specification is a Gaussian random-intercepts model fit by
+restricted maximum likelihood (REML):
+
+\[Y_{qkj} = \mu + u_{q} + v_{qk} + \epsilon_{qkj},
+\]
+
+where
+
+\[u_{q}\mathcal{\sim N}\left( 0,\sigma_{q}^{2} \right)
+\]
+
+captures between-question variation,
+
+\[v_{qk}\mathcal{\sim N}\left( 0,\sigma_{k}^{2} \right)
+\]
+
+captures between-scaffold-instance variation within question, and
+
+\[\epsilon_{qkj}\mathcal{\sim N}\left( 0,\sigma_{e}^{2} \right)
+\]
+
+captures residual within-scaffold outcome variation, including solver
+stochasticity and variation not represented by the random-intercepts
+structure. Variance shares are calculated from the corresponding
+estimated components. Confidence intervals are obtained by
+question-level bootstrap resampling; the number of resamples and
+implementation details for the Gaussian and logistic analyses are
+reported in the supplement.
+
+Because accuracy is binary, we additionally fit a logistic
+random-intercepts model as a sensitivity analysis:
+
+\[{logit}\text{ }\left\lbrack \Pr\left( Y_{qkj} = 1 \right) \right\rbrack = \beta_{0} + u_{q} + v_{qk}.
+\]
+
+For the logistic decomposition, residual variance is represented on the
+latent scale by
+
+\[\frac{\pi^{2}}{3}.
+\]
+
+The logistic specification is treated as a qualitative sensitivity
+analysis because many question-by-scaffold cells exhibit complete
+outcome separation and the resulting component estimates are
+correspondingly uncertain.
+
+Only two scaffold realizations are observed per question. We therefore
+interpret this analysis as supporting evidence about the relative
+importance of scaffold-instance variation, rather than as a precise
+estimate of population-level variance shares.
+
+\textbf{5.8 Secondary and Robustness Analyses}
+
+Several secondary analyses test the scope and robustness of the primary
+reproducibility findings.
+
+First, the 163 baseline-stable-correct questions are used to assess the
+effects of applying support when repair is not required. Accuracy under
+option-blind information, choice-conditioned information, reasoning
+support, and combined non-oracle support is compared with the no-support
+control, and correct-to-incorrect reversals are recorded. Oracle
+conditions are reported separately as secondary analyses.
+
+Second, combined non-oracle support provides an out-of-classification
+check on initial persistence. This condition is not used to assign
+response categories. For the 98 questions classified as persistent on
+Split A, we compare the full eight-draw combined-support outcome with
+the corresponding full-sample control outcome. Because this analysis
+uses all original solver draws rather than a held-out split, it is
+treated explicitly as a secondary validation rather than a cross-fitted
+estimate.
+
+Third, we examine whether baseline failure severity determines
+repairability by relating held-out control performance to held-out
+intervention response within and across MMLU, MMLU-Pro, and GPQA. This
+analysis asks whether questions with similarly poor unaided performance
+can nevertheless differ substantially in their response to scaffolding.
+
+Additional robustness analyses include benchmark-stratified response
+patterns, sensitivity of category assignments to alternative
+responsiveness thresholds, exclusion of rare high-control-ceiling cases,
+and a heuristic audit for direct candidate-option echo in
+choice-conditioned informational briefs. Full definitions and results
+are provided in the supplement.
+
+\textbf{6. Conclusion}
+
+Inference-time scaffolding is not uniformly beneficial. Across 300
+multiple-choice questions, informational and reasoning support can
+degrade answers that the evaluated model already produces reliably,
+while baseline failures differ sharply in their responses to
+intervention. These results reinforce the view that additional
+inference-time support should be treated as an intervention with
+heterogeneous effects rather than as a monotonic improvement mechanism.
+
+The central finding is that reproducibility depends on what is held
+fixed. With generated informational scaffolds held constant, operational
+response classifications agree across disjoint solver samples for 94.9\%
+of baseline failures. Yet among failures initially assigned an
+informational-response category, only 30.6\% reproduce the same
+fine-grained category after the informational scaffold is independently
+regenerated and evaluated with fresh solver samples. In contrast,
+persistent non-response is substantially more reproducible: 88.8\% of
+initially persistent failures remain non-responsive under independently
+regenerated informational support. Thus, stability across solver samples
+conditional on one realized scaffold does not necessarily imply
+stability when the intervention is applied again and generates new
+support.
+
+These findings motivate a hierarchical view of inference-time
+intervention effects:
+
+\[\tau\left( i,k \mid q \right) \rightarrow \tau(i \mid q) \rightarrow \tau(i),
+\]
+
+from the effect of a realized scaffold instance, to the question-level
+effect averaged over possible scaffold realizations, to the intervention
+effect averaged across questions. Repeated solver sampling under one
+fixed scaffold estimates the realized-instance effect and characterizes
+solver variability conditional on that scaffold, while leaving
+uncertainty about whether the observed effect reproduces under
+independently generated scaffold instances.
+
+Inference-time support should therefore be evaluated as a stochastic,
+hierarchical intervention. The relevant question is not only whether
+scaffolding improves average accuracy, but whether intervention is
+warranted for a particular failure, which form of support is
+appropriate, and whether an apparent benefit remains reproducible when
+that support is independently instantiated again.
+
+\textbf{7. References}
+
+Asai, A., Wu, Z., Wang, Y., Sil, A., Hajishirzi, H., and Choi, Y.
+(2024).~\emph{Self-RAG: Learning to Retrieve, Generate, and Critique
+through Self-Reflection.}~International Conference on Learning
+Representations. https://arxiv.org/abs/2310.11511
+
+Chatterjee, A., and Chakraborty, T. (2024).~\emph{POSIX: A Prompt
+Sensitivity Index for Large Language
+Models.}~https://arxiv.org/abs/2410.02185
+
+Feng, P., Meng, C., and Liu, H. (2026).~\emph{Second-Order Response Laws
+for LLM Judges: Debiased Estimation of Prompt
+Instability.}~https://arxiv.org/abs/2608.16253
+
+Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N.,
+Küttler, H., Lewis, M., Yih, W.-t., Rocktäschel, T., Riedel, S., and
+Kiela, D. (2020).~\emph{Retrieval-Augmented Generation for
+Knowledge-Intensive NLP Tasks.}~Advances in Neural Information
+Processing Systems, 33. https://arxiv.org/abs/2005.11401
+
+Lior, G., and Stanovsky, G. (2025).~\emph{ReliableEval: A Recipe for
+Stochastic LLM Evaluation via Method of
+Moments.}~https://arxiv.org/abs/2505.22169
+
+Liu, J., Lu, X., Welleck, S., and West, P. (2022).~\emph{Generated
+Knowledge Prompting for Commonsense
+Reasoning.}~https://arxiv.org/abs/2110.08387
+
+Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni,
+F., and Liang, P. (2023).~\emph{Lost in the Middle: How Language Models
+Use Long Contexts.}~Transactions of the Association for Computational
+Linguistics, 12, 157--173. https://arxiv.org/abs/2307.03172
+
+Shi, F., Chen, X., and Zhou, D. (2023).~\emph{Large Language Models Can
+Be Easily Distracted by Irrelevant Context.}~Proceedings of the 40th
+International Conference on Machine Learning.
+https://arxiv.org/abs/2302.00093
+
+Snell, C., Lee, J., Xu, K., and Kumar, A. (2024).~\emph{Scaling LLM
+Test-Time Compute Optimally Can Be More Effective than Scaling Model
+Parameters.}~https://arxiv.org/abs/2408.03314
+
+Su, D., Patwary, M., Fung, P., Anandkumar, A., and Catanzaro, B.
+(2023).~\emph{Context Generation Improves Open Domain Question
+Answering.}~Findings of the Association for Computational Linguistics:
+EACL 2023. https://arxiv.org/abs/2210.06349
+
+Wang, X., Wei, J., Schuurmans, D., Le, Q. V., Chi, E., Narang, S.,
+Chowdhery, A., and Zhou, D. (2023).~\emph{Self-Consistency Improves
+Chain of Thought Reasoning in Language Models.}~International Conference
+on Learning Representations. https://arxiv.org/abs/2203.11171
+
+Wei, J., Wang, X., Schuurmans, D., Bosma, M., Ichter, B., Xia, F., Chi,
+E. H., Le, Q. V., and Zhou, D. (2022).~\emph{Chain-of-Thought Prompting
+Elicits Reasoning in Large Language Models.}~Advances in Neural
+Information Processing Systems, 35. https://arxiv.org/abs/2201.11903
+
+Yu, W., Iter, D., Wang, S., Zhu, C., and Jiang, M.
+(2023).~\emph{Generate Rather than Retrieve: Large Language Models Are
+Strong Context Generators.}~International Conference on Learning
+Representations. https://arxiv.org/abs/2209.10063
+
+Zhuo, J., Lin, D., and Chen, K. (2024).~\emph{ProSA: Assessing and
+Understanding the Prompt Sensitivity of
+LLMs.}~https://arxiv.org/abs/2410.12405
+
+\textbf{Citation keys that need verification before inclusion}
+
+I could not verify the following metadata from the retrieved sources. Do
+not retain these citations in a final bibliography without checking
+their original papers or BibTeX records:
+
+\begin{itemize}
+\item
+  jeong2024adaptiverag
+\item
+  maekawa2024retrieval
+\item
+  zhou2026select
+\item
+  haase2026variability
+\item
+  messing2026measurement
+\item
+  hariri2026testtime
+\end{itemize}
+
+\textbf{\hl{LLM assistance: Large language models were used to assist
+with wording, editing, and drafting portions of the manuscript. All
+research ideas, experimental design, analyses, results, interpretations,
+and final text were reviewed and approved by the authors.}}
+
+Potential future work:
+
+\textbf{same independently generated initial states → counterfactual
+private/communication fork → directional Llama→Qwen and Qwen→Llama
+effects → initial joint correctness stratification → fixed-message vs
+regenerated-message reproducibility}
+
+I would currently rate the concept around \textbf{8--8.5/10 novelty}.
+
+And importantly, I did \textbf{not find a paper that combines those
+pieces in this form} in the literature I searched through August 2026.
+
+So I think the project is worth proceeding with---but I would design it
+as a \textbf{communication-mechanism experiment}, not as another debate
+benchmark.
+
+The most compelling possible paper isn\textquotesingle t:
+
+\emph{``Debate beats sampling.''}
+
+It is something like:
+
+\textbf{Communication as an Intervention: When Cross-Model LLM Messages
+Correct, Corrupt, or Fail to Transfer Knowledge}
+
+with the central insight potentially being:
+
+\textbf{Communication may exert large behavioral effects while producing
+little average accuracy gain because corrective and corruptive
+transmission offset each other---and the effect of communication may
+itself depend strongly on the particular message generated.}
+
+\end{document}

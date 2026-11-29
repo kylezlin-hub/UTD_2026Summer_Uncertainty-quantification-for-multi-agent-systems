@@ -1,0 +1,31 @@
+% Table 1 -- Headline reproducibility summary (Qwen2.5-7B-Instruct).
+% Rates verified from surviving aggregates; 95% Wilson score intervals (z=1.96).
+% See headline_cis.csv. Denominators: agreement/persistence over full cohorts;
+% the two regeneration rates over the 36 informational-response cases (excludes 3
+% reasoning-responsive whose label derives from a static reasoning scaffold).
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Reproducibility measure} & \textbf{Rate} & \textbf{\%} & \textbf{95\% Wilson CI} \\
+\midrule
+Fixed-scaffold cross-fit agreement\textsuperscript{a}      & 130/137 & 94.9 & [89.8,\,97.5] \\
+Exact informational-category replication\textsuperscript{b} & 11/36  & 30.6 & [18.0,\,46.9] \\
+Remain responsive to fresh informational support\textsuperscript{c} & 24/36 & 66.7 & [50.3,\,79.8] \\
+Fresh persistence\textsuperscript{d}                       & 87/98  & 88.8 & [81.0,\,93.6] \\
+\bottomrule
+\end{tabular}
+\caption{Headline reproducibility summary. 95\% Wilson score intervals ($z=1.96$).
+\textsuperscript{a}Agreement of Split-A vs.\ Split-B phenotype labels under reciprocal
+cross-fitting of the 8 solver draws against a single fixed brief per condition
+(solver-resampling reproducibility, not brief regeneration). \textsuperscript{b}Fraction of
+informational-response cases whose exact phenotype label is reproduced under a freshly
+regenerated brief. \textsuperscript{c}Fraction of informational-response cases that remain
+responsive to at least one freshly regenerated informational condition (fresh S or C).
+\textsuperscript{d}Fraction of initially persistent failures that remain persistent under
+freshly regenerated briefs. Denominators: 137 genuine failures; 36 informational-response
+cases (information-responsive $+$ choice-conditioned $+$ discordant-information; excludes 3
+reasoning-responsive cases whose label derives from a static reasoning scaffold); 98 persistent.}
+\label{tab:reproducibility}
+\end{table}

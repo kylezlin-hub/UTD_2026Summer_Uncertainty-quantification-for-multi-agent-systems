@@ -1,0 +1,72 @@
+\documentclass[10pt]{article} % For LaTeX2e
+% Working draft: use [preprint] so author names are shown (non-anonymous).
+% For anonymous TMLR submission use \usepackage{tmlr}; for camera-ready use [accepted].
+\usepackage[preprint]{tmlr}
+
+% --- encoding / unicode (pdflatex) ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\DeclareUnicodeCharacter{2009}{\,}      % thin space
+\DeclareUnicodeCharacter{2026}{\ldots}  % ellipsis
+\DeclareUnicodeCharacter{202F}{\,}      % narrow no-break space
+
+% --- math ---
+\usepackage{amsmath,amssymb}
+
+% --- helpers required by the pandoc-converted body ---
+\usepackage{graphicx}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc}   % provides \real{} used in longtable column widths
+\usepackage{caption}
+\newcounter{none} % pandoc uses this for unnumbered tables
+\usepackage{xcolor}
+\usepackage{soul}   % \hl highlighting emitted by pandoc for Word highlights
+\sethlcolor{yellow}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% --- links ---
+\usepackage{hyperref}
+\usepackage{url}
+\urlstyle{same}
+
+\input{_title.tex}  % title auto-extracted from paper_body.tex by _mk_body.py
+
+\author{%
+  \name Kyle Lin \email kyle.z.lin@gmail.com \\
+  \addr St.~Mark's School of Texas
+  \AND
+  \name Feng Chen \email feng.chen@utdallas.edu \\
+  \addr Computer Science Department, The University of Texas at Dallas
+  \AND
+  \name Tianhao Wang \email Tianhao.Wang@utdallas.edu \\
+  \addr Computer Science Department, The University of Texas at Dallas
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\small\itshape
+LLM assistance: Large language models were used to assist with wording, editing, and
+drafting portions of the manuscript. All research ideas, experimental design, analyses,
+results, interpretations, and final text were reviewed and approved by the authors.
+\end{center}
+
+\begin{abstract}
+\input{_abstract.tex}
+\end{abstract}
+
+\input{body.tex}
+
+\bibliographystyle{tmlr}
+\bibliography{main}
+
+\clearpage
+\appendix
+\begin{center}
+{\Large\bf Supplementary Material}
+\end{center}
+\input{supplement.tex}
+
+\end{document}
